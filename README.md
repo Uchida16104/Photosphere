@@ -2,8 +2,6 @@
 
 A code-less, attribute-driven visual OS prototype. The whole app is one file, `index.html`: no inline `<script>` or `<style>` blocks, only markup attributes plus `<script src>` and `<link href>` tags that load pinned CDN libraries.
 
-コード不要・属性駆動のビジュアルOSのプロトタイプです。アプリ本体は `index.html` 1ファイルのみで、インラインの `<script>` / `<style>` はありません。
-
 ## Files
 
 ```
