@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Photosphere</title>
+<link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" type="text/css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet" type="text/css">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/persist@3.14.8/dist/cdn.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.14.8/dist/cdn.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+</head>
+<body class="min-h-screen" @online.window="online = true; scan()" @offline.window="online = false" x-effect="document.documentElement.dataset.theme = theme; document.documentElement.lang = lang" x-data="{
+lang: $persist('en').as('ps_lang'),
+theme: $persist('dark').as('ps_theme'),
+themes: ['dark','light','cyberpunk','synthwave','forest','aqua','dracula','sunset'],
+q: '',
+online: navigator.onLine,
+conn: { type: 'n/a', down: 'n/a', rtt: 'n/a' },
+rows: [],
+sec: [],
+dict: {
+en: { sub: 'Code-less visual OS: network and security inspector', online: 'Online', link: 'Link', down: 'Downlink', rtt: 'RTT', hosts: 'Hosts', size: 'Transferred', sec: 'Security checks', tra: 'Traffic inventory', host: 'Host', type: 'Type', proto: 'Protocol', bytes: 'Bytes', ms: 'ms', scan: 'Rescan', filter: 'Filter by host', secure: 'Secure context', plain: 'No plain-HTTP resources', frame: 'Not framed', iso: 'Cross-origin isolated', lim: 'Scope and limits', limt: 'A page cannot capture raw packets. This view shows what the browser exposes: connection hints and per-resource timing. Size and timing can be hidden for cross-origin hosts that do not send Timing-Allow-Origin.', yes: 'Yes', no: 'No', lang: 'Language', theme: 'Theme' },
+ja: { sub: 'コード不要の属性駆動ビジュアルOS：ネットワークとセキュリティの解析', online: 'オンライン', link: '回線種別', down: '下り速度', rtt: 'RTT', hosts: 'ホスト数', size: '転送量', sec: 'セキュリティ検査', tra: '通信インベントリ', host: 'ホスト', type: '種別', proto: 'プロトコル', bytes: 'サイズ', ms: 'ミリ秒', scan: '再スキャン', filter: 'ホストで絞り込み', secure: 'セキュアコンテキスト', plain: '平文HTTPの資源なし', frame: 'フレーム埋め込みなし', iso: 'クロスオリジン分離', lim: '範囲と制約', limt: 'ページは生パケットを取得できません。ここではブラウザが公開する接続情報と資源ごとのタイミングを表示します。Timing-Allow-Originを送らない他オリジンでは、サイズや時間が隠れる場合があります。', yes: 'はい', no: 'いいえ', lang: '言語', theme: 'テーマ' }
+},
+tr(k) { return (this.dict[this.lang] || this.dict.en)[k] },
+fmt(n) { return n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : n >= 1024 ? (n / 1024).toFixed(1) + ' KB' : n + ' B' },
+get hosts() { return new Set(this.rows.map(r => r.host)).size },
+get total() { return this.rows.reduce((s, r) => s + r.bytes, 0) },
+get shown() { const f = this.q.trim().toLowerCase(); return this.rows.filter(r => r.host.toLowerCase().includes(f)).slice(0, 300) },
+get stats() { return [['online', this.online ? this.tr('yes') : this.tr('no')], ['link', this.conn.type], ['down', this.conn.down], ['rtt', this.conn.rtt], ['hosts', this.hosts], ['size', this.fmt(this.total)]] },
+scan() {
+const c = navigator.connection || {};
+this.conn = { type: c.effectiveType || 'n/a', down: c.downlink != null ? c.downlink + ' Mbps' : 'n/a', rtt: c.rtt != null ? c.rtt + ' ms' : 'n/a' };
+this.rows = performance.getEntriesByType('resource').map(e => {
+let h = 'n/a';
+try { h = new URL(e.name).host || 'n/a' } catch (x) {}
+return { host: h, type: e.initiatorType || 'other', proto: e.nextHopProtocol || 'n/a', bytes: e.transferSize || 0, ms: Math.round(e.duration), plain: e.name.startsWith('http:') };
+});
+this.sec = [
+{ k: 'secure', ok: window.isSecureContext === true },
+{ k: 'plain', ok: !this.rows.some(r => r.plain) },
+{ k: 'frame', ok: window.top === window.self },
+{ k: 'iso', ok: window.crossOriginIsolated === true }
+];
+},
+init() {
+this.scan();
+try { new PerformanceObserver(() => this.scan()).observe({ type: 'resource', buffered: true }) } catch (x) {}
+if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', () => this.scan());
+}
+}">
+
+<div class="fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+<div class="absolute -left-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-[oklch(var(--p))] opacity-30 blur-3xl animate__animated animate__pulse animate__infinite [--animate-duration:9s]"></div>
+<div class="absolute -bottom-40 -right-24 h-[32rem] w-[32rem] rounded-full bg-[oklch(var(--s))] opacity-25 blur-3xl animate__animated animate__pulse animate__infinite [--animate-duration:13s]"></div>
+<div class="absolute left-1/3 top-1/2 h-72 w-72 rounded-full bg-[oklch(var(--a))] opacity-20 blur-3xl animate__animated animate__pulse animate__infinite [--animate-duration:17s]"></div>
+<div class="absolute left-[12%] top-[22%] h-1.5 w-1.5 rounded-full bg-[oklch(var(--bc))] animate-ping"></div>
+<div class="absolute left-[78%] top-[14%] h-1 w-1 rounded-full bg-[oklch(var(--bc))] animate-ping [animation-delay:1s]"></div>
+<div class="absolute left-[62%] top-[70%] h-1.5 w-1.5 rounded-full bg-[oklch(var(--bc))] animate-ping [animation-delay:2s]"></div>
+<div class="absolute left-[30%] top-[85%] h-1 w-1 rounded-full bg-[oklch(var(--bc))] animate-ping [animation-delay:3s]"></div>
+</div>
+
+<header class="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 bg-[oklch(var(--b1)/0.7)] p-4 backdrop-blur">
+<div>
+<h1 class="text-2xl font-bold animate__animated animate__fadeInDown">Photosphere</h1>
+<p class="text-sm opacity-70" x-text="tr('sub')"></p>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<select class="select select-bordered select-sm" x-model="lang" :aria-label="tr('lang')">
+<option value="en" :selected="lang === 'en'">English</option>
+<option value="ja" :selected="lang === 'ja'">日本語</option>
+</select>
+<select class="select select-bordered select-sm" x-model="theme" :aria-label="tr('theme')">
+<template x-for="n in themes" :key="n"><option :value="n" :selected="n === theme" x-text="n"></option></template>
+</select>
+<button type="button" class="btn btn-primary btn-sm" @click="scan()" x-text="tr('scan')"></button>
+</div>
+</header>
+
+<main class="mx-auto max-w-6xl space-y-6 p-4">
+
+<section class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6 animate__animated animate__fadeInUp">
+<template x-for="s in stats" :key="s[0]">
+<div class="rounded-2xl bg-[oklch(var(--b2)/0.75)] p-4 shadow-lg backdrop-blur">
+<div class="text-xs opacity-70" x-text="tr(s[0])"></div>
+<div class="text-xl font-bold" x-text="s[1]"></div>
+</div>
+</template>
+</section>
+
+<section class="rounded-2xl bg-[oklch(var(--b2)/0.75)] p-4 shadow-lg backdrop-blur animate__animated animate__fadeInUp">
+<h2 class="mb-3 text-lg font-semibold" x-text="tr('sec')"></h2>
+<ul class="grid gap-2 md:grid-cols-2">
+<template x-for="c in sec" :key="c.k">
+<li class="flex items-center justify-between rounded-xl bg-[oklch(var(--b1)/0.6)] px-3 py-2">
+<span x-text="tr(c.k)"></span>
+<span class="badge" :class="c.ok ? 'badge-success' : 'badge-warning'" x-text="c.ok ? tr('yes') : tr('no')"></span>
+</li>
+</template>
+</ul>
+</section>
+
+<section class="rounded-2xl bg-[oklch(var(--b2)/0.75)] p-4 shadow-lg backdrop-blur animate__animated animate__fadeInUp">
+<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+<h2 class="text-lg font-semibold" x-text="tr('tra')"></h2>
+<input type="search" class="input input-bordered input-sm w-full max-w-xs" x-model.debounce.200ms="q" :placeholder="tr('filter')" :aria-label="tr('filter')">
+</div>
+<div class="max-h-[28rem] overflow-auto">
+<table class="table table-zebra table-sm">
+<thead>
+<tr>
+<th x-text="tr('host')"></th>
+<th x-text="tr('type')"></th>
+<th x-text="tr('proto')"></th>
+<th class="text-right" x-text="tr('bytes')"></th>
+<th class="text-right" x-text="tr('ms')"></th>
+</tr>
+</thead>
+<tbody>
+<template x-for="(r, i) in shown" :key="i">
+<tr :class="r.plain ? 'text-error' : ''">
+<td x-text="r.host"></td>
+<td x-text="r.type"></td>
+<td x-text="r.proto"></td>
+<td class="text-right" x-text="r.bytes ? fmt(r.bytes) : '—'"></td>
+<td class="text-right" x-text="r.ms"></td>
+</tr>
+</template>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="rounded-2xl bg-[oklch(var(--b2)/0.75)] p-4 shadow-lg backdrop-blur" x-data="{ open: false }">
+<button type="button" class="btn btn-ghost btn-sm" @click="open = !open" :aria-expanded="open" x-text="tr('lim')"></button>
+<div x-show="open" x-collapse>
+<p class="pt-3 text-sm opacity-80" x-text="tr('limt')"></p>
+</div>
+</section>
+
+</main>
+
+<footer class="p-4 text-center text-xs opacity-60">Tailwind CSS 3.4.17 · daisyUI 4.12.14 · Animate.css 4.1.1 · Alpine.js 3.14.8</footer>
+
+</body>
+</html>
